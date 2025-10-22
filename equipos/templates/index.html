@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Equipos y Jugadores</title>
+    <style>
+        body { font-family: Arial; background: #f5f6fa; padding: 40px; display: flex; flex-direction: column; align-items: center; }
+        h1 { color: #2f3640; }
+        .contenedor { background: rgb(239, 138, 5); padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 320px; text-align: center; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Equipos y Jugadores</h1>
+
+    <div class="contenedor">
+        <label for="equipo">Selecciona un equipo:</label>
+        <select id="equipo">
+            <option value="">-- Selecciona --</option>
+            {% for equipo in equipos %}
+                <option value="{{ equipo.id }}">{{ equipo.nombre }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="jugador">Jugadores:</label>
+        <select id="jugador">
+            <option value="">-- Selecciona un equipo primero --</option>
+        </select>
+    </div>
+
+    <script>
+        document.getElementById("equipo").addEventListener("change", function() {
+            const equipoId = this.value;
+            const jugadorSelect = document.getElementById("jugador");
+            jugadorSelect.innerHTML = "<option>Cargando...</option>";
+
+            if (!equipoId) {
+                jugadorSelect.innerHTML = "<option>-- Selecciona un equipo primero --</option>";
+                return;
+            }
+
+            fetch(`/jugadores/?equipo_id=${equipoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    jugadorSelect.innerHTML = "";
+                    data.forEach(j => {
+                        const option = document.createElement("option");
+                        option.value = j.id;
+                        option.textContent = j.nombre;
+                        jugadorSelect.appendChild(option);
+                    });
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('jugadores/', views.obtener_jugadores, name='obtener_jugadores'),
+]
